@@ -241,7 +241,7 @@ modules/
   laptop/
     nvidia.nix                         # RTX 4070 open drivers + PRIME offload
     power.nix                          # zram, auto-cpufreq, thermald; TLP off
-    rog.nix                            # asusd, supergfxctl, keyboard LEDs after resume, lid/power wake
+    rog.nix                            # asusd (incl. GPU switching), keyboard LEDs after resume, lid/power wake
     thunderbolt.nix                    # bolt daemon, boltctl
     m4-aura.nix                        # M4 key cycles keyboard LED modes
     howdy.nix                          # Optional face login (not imported by default)
@@ -280,11 +280,15 @@ nvidia-offload <command>
 # Steam launch option for NVIDIA
 nvidia-offload %command%
 
-# Switch GPU mode (requires logout)
-supergfxctl -g                    # Current mode
-supergfxctl -m Hybrid             # Intel + NVIDIA on demand (default)
-supergfxctl -m Integrated         # Intel only (max battery)
+# Switch GPU mode: queued by asusd, applied at the next reboot
+asusctl armoury get gpu_mux_mode  # Current MUX; the bracketed value is active
+asusctl armoury set dgpu_disable 1  # Eco: Intel only (max battery)
+asusctl armoury set dgpu_disable 0  # Standard: Intel + NVIDIA on demand (default)
+asusctl armoury set gpu_mux_mode 0  # Ultimate: panel wired to the NVIDIA GPU (MUX)
+asusctl armoury set gpu_mux_mode 1  # back to Standard
 ```
+
+Setting an attribute back to its current value cancels a queued switch. The MUX is a firmware setting: booting an older NixOS generation doesn't undo it.
 
 ### ASUS ROG Controls
 

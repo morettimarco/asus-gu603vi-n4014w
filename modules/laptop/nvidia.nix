@@ -10,6 +10,13 @@
   # --- NVIDIA driver ---
   services.xserver.videoDrivers = [ "modesetting" "nvidia" ];
 
+  # Load the NVIDIA driver in the initrd, next to i915. In MUX (Ultimate)
+  # mode the panel is wired to the RTX and i915 has no output, so without
+  # this the LUKS password prompt (Plymouth) has no screen to draw on.
+  # The GSP firmware comes along, so the initrd grows from ~58 MB to
+  # ~130 MB. Hybrid mode is unaffected: the RTX still suspends when idle.
+  boot.initrd.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_drm" ];
+
   hardware.nvidia = {
     modesetting.enable = true;
 

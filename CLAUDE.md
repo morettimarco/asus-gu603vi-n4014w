@@ -110,9 +110,9 @@ nvidia-smi                                  # RTX 4070 + driver version
 nvidia-offload glxinfo | grep renderer      # NVIDIA
 glxinfo | grep renderer                     # Intel (iGPU default)
 asusctl profile -l                          # Quiet/Balanced/Performance
-supergfxctl -g                              # GPU mode
+asusctl armoury get gpu_mux_mode            # GPU MUX: (1) = hybrid, the default
 zramctl                                     # ~12GB lz4 zram
-systemctl status auto-cpufreq thermald asusd supergfxd
+systemctl status auto-cpufreq thermald asusd
 wpctl status | head -5                      # PipeWire active
 sensors                                     # Temperatures
 cat /proc/sys/vm/max_map_count              # 1048576
@@ -149,7 +149,7 @@ Migrating to a new drive:
 
 - **NVIDIA driver fails to load after reboot:** Boot previous generation from systemd-boot menu.
 - **CachyOS kernel won't build:** In `hosts/laptop/default.nix`, temporarily replace with `boot.kernelPackages = pkgs.linuxPackages_latest;` and remove the CachyOS overlay.
-- **supergfxd conflicts with PRIME offload:** Remove `./modules/laptop/rog.nix` from `laptopModules` in `flake.nix`.
+- **Black or broken screen after switching to MUX (Ultimate) mode:** The MUX is a firmware setting, so booting an older generation won't undo it. Press Ctrl+Alt+F2, log in, run `echo 1 | sudo tee /sys/devices/platform/asus-nb-wmi/gpu_mux_mode` and reboot.
 - **Screen brightness not working:** Check `ls /sys/class/backlight/`. Kernel params in `modules/laptop/kernel-tweaks.nix` handle this.
 - **No audio:** Verify PipeWire: `systemctl --user status pipewire`. Check `wpctl status`.
 - **First build compiles the kernel:** The binary cache isn't trusted until the config is applied. Use the `--option` flags from Step 7.
@@ -169,9 +169,9 @@ Migrating to a new drive:
 | `hosts/laptop/default.nix` | Bootloader (systemd-boot), CachyOS kernel + binary cache, Plymouth, silent boot, flakes, weekly GC + daily optimise, fstrim, bluetooth, fwupd |
 | `hosts/laptop/hardware.nix` | Disk layout (LUKS+ext4 UUIDs), kernel modules, Intel microcode |
 | `modules/gaming.nix` | Steam, Gamescope, Gamemode, MangoHud, Lutris, Heroic, ProtonUp-Qt, Xbox controllers, uinput (Steam Input without the KDE portal prompt), ntsync |
-| `modules/laptop/nvidia.nix` | NVIDIA open drivers, PRIME offload (Intel primary, RTX on demand) |
+| `modules/laptop/nvidia.nix` | NVIDIA open drivers (also loaded in the initrd, so the LUKS prompt works in MUX mode), PRIME offload (Intel primary, RTX on demand) |
 | `modules/laptop/power.nix` | zram (12GB, lz4), auto-cpufreq, thermald; power-profiles-daemon and TLP disabled |
-| `modules/laptop/rog.nix` | asusd (fan/LED/battery, asus-shutdown no-restart-on-switch workaround, keyboard LEDs re-sent after resume), supergfxd (GPU switching), ACPI table so lid and power button wake s2idle |
+| `modules/laptop/rog.nix` | asusd (fan/LED/battery, asus-shutdown no-restart-on-switch workaround, keyboard LEDs re-sent after resume), GPU mode switching via asusd (applied at the next reboot; no supergfxd), ACPI table so lid and power button wake s2idle |
 | `modules/laptop/thunderbolt.nix` | bolt daemon, boltctl CLI |
 | `modules/laptop/m4-aura.nix` | actkbd binding: M4 cycles keyboard LED modes |
 | `modules/laptop/howdy.nix` | Optional face login with the IR camera; not imported by default |

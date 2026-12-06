@@ -77,12 +77,14 @@ in
     stopIfChanged = false;
   };
 
-  # --- GPU mode switching (hybrid / dedicated / integrated) ---
-  # The upstream module already puts pciutils + kmod on the service PATH.
-  services.supergfxd.enable = true;
-
+  # --- GPU mode switching (Eco / Standard / Ultimate) ---
+  # asusd does it, no supergfxd: `asusctl armoury set dgpu_disable 0|1` and
+  # `asusctl armoury set gpu_mux_mode 0|1` queue the change, and the
+  # asus-shutdown service applies it at the next shutdown. supergfxd is
+  # deprecated upstream; on current systemd it can't read logind sessions
+  # (class "manager"), so switches that wait for a logout time out
+  # halfway, and in MUX mode it offers no way back.
   environment.systemPackages = with pkgs; [
-    asusctl        # CLI for asusd (profiles, LEDs, etc.)
-    supergfxctl    # CLI for GPU switching
+    asusctl        # CLI for asusd (profiles, LEDs, GPU attributes, etc.)
   ];
 }
