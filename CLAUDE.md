@@ -183,4 +183,5 @@ Migrating to a new drive:
 | `modules/packages.nix` | vim, wget, git, claude-code, wl-clipboard, firefox, pciutils, sensors, nvtop, htop |
 | `modules/users.nix` | User account (wheel, networkmanager, gamemode, uinput, input groups) |
 | `home/common.nix` | Home Manager: git, starship prompt, btop |
+| `scripts/thermal-test.sh` | 28-minute CPU/GPU stress test (stress-ng + FurMark, fetched with `nix build`); compare its summary with `scripts/thermal-baseline.txt` |
 | `workarounds.json` | Registry of temporary fixes, each with a `# WORKAROUND(<id>)` tag and a check for "fixed upstream" |

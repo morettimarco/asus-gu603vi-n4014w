@@ -248,6 +248,9 @@ modules/
     kernel-tweaks.nix                  # Gaming sysctls, writeback limits, backlight, silent boot
 home/
   common.nix                           # Home Manager: git, starship prompt, btop
+scripts/
+  thermal-test.sh                      # 28-minute CPU/GPU stress test with summary
+  thermal-baseline.txt                 # Results from the first run, to compare against
 ```
 
 ## Daily Usage
@@ -320,6 +323,16 @@ Howdy lets you authenticate with the IR camera. It's off by default because it c
 4. Test with `sudo -k && sudo echo ok`.
 
 The module uses `control = "sufficient"`, so a recognized face is enough on its own, and **a printed photo can fool it**. Set `control = "required"` to need both your face and your password.
+
+### Thermal Check
+
+Every 6–12 months, run the stress test and compare it with the baseline to spot drying thermal compound or dusty fans:
+
+```bash
+scripts/thermal-test.sh
+```
+
+It takes about 28 minutes and loads the CPU, then the GPU (a FurMark window opens), then both. Run it on AC with the Performance profile and keep the laptop on a hard surface. The log goes to `~/thermal-tests/<date>/log.csv`, and the summary is printed next to `scripts/thermal-baseline.txt`.
 
 ### Rolling Back
 

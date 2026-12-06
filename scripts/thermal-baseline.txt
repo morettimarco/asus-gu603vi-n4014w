@@ -1,0 +1,10 @@
+2026-11-11, CachyOS kernel 7.3, AC power, Performance profile, factory liquid metal on the CPU
+phase  pkg_max   pkg_end   cpu_mhz  gpu_max    gpu_w  gpu_mhz  pkg_drop_30s
+cpu        97C     95.0C      4347      64C     1.7W      210      96->57 C
+gpu        88C     72.4C      1605      83C   117.5W     2137      71->58 C
+both       96C     94.3C      3411      86C    87.6W     1772      80->62 C
+
+pkg_end, cpu_mhz, gpu_w and gpu_mhz are averages over the last 60 s of each phase.
+Sitting at ~95 C is normal: the CPU boosts until it reaches its temperature limit.
+Worry when clocks drop instead: cpu phase below ~3.5 GHz, both phase below ~2.5 GHz,
+GPU over ~87 C, or the 30 s cool-down drop shrinking a lot. Clean the fans first.
