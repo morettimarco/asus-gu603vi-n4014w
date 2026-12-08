@@ -10,9 +10,14 @@
   };
 
   # --- Gamescope (micro-compositor for games) ---
+  # capSysNice stays off: it turns gamescope into a capability wrapper, and
+  # Lutris and Steam launch games inside bubblewrap (no_new_privs), where the
+  # wrapper dies with "failed to inherit capabilities" and the game never
+  # starts. Without it gamescope only loses realtime priority for its own
+  # threads; GameMode still raises the game's priority.
   programs.gamescope = {
     enable = true;
-    capSysNice = true;
+    capSysNice = false;
   };
 
   # --- Gamemode (dynamic CPU/GPU optimization during gameplay) ---

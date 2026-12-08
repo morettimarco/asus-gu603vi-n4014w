@@ -352,6 +352,7 @@ sudo nixos-rebuild switch --rollback
 | **No audio** | Check PipeWire: `systemctl --user status pipewire` and `wpctl status` |
 | **Screen brightness broken** | Check `ls /sys/class/backlight/` — the config uses `i915.enable_dpcd_backlight=1` |
 | **First build compiles the kernel** | The binary cache isn't trusted until this config is applied. Use the `--option` flags in [Step 6](#step-6-build-and-apply). Later rebuilds fetch it |
+| **A game with Gamescope enabled (Lutris or Steam) doesn't start; Gamescope logs `failed to inherit capabilities: Operation not permitted`** | `programs.gamescope.capSysNice = true` makes `gamescope` a capability wrapper, which can't run inside the bubblewrap sandbox Lutris and Steam use. Keep it `false` in `modules/gaming.nix` |
 | **Steam still opens a "Remote Control" prompt** | Log out and back in so the new `uinput` and `input` groups apply, then check with `id` |
 | **Keyboard dark after sleep** | Check `journalctl -u sleep-actions -b \| grep aura-reapply`. Brightness 0 is left alone on purpose: KDE dims the keyboard while idle and should restore it on input. If it doesn't, raise it with the Fn keys, or see the PowerDevil entry under [Known Issues](#known-issues) |
 | **Claude Code says "no image found in clipboard"** | It reads the Wayland clipboard through `wl-paste`, from `wl-clipboard` in `modules/packages.nix`. Check with `wl-paste --list-types` |

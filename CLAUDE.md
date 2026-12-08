@@ -152,6 +152,7 @@ Migrating to a new drive:
 - **Black or broken screen after switching to MUX (Ultimate) mode:** The MUX is a firmware setting, so booting an older generation won't undo it. Press Ctrl+Alt+F2, log in, run `echo 1 | sudo tee /sys/devices/platform/asus-nb-wmi/gpu_mux_mode` and reboot.
 - **Screen brightness not working:** Check `ls /sys/class/backlight/`. Kernel params in `modules/laptop/kernel-tweaks.nix` handle this.
 - **No audio:** Verify PipeWire: `systemctl --user status pipewire`. Check `wpctl status`.
+- **Gamescope games don't start from Lutris or Steam (`failed to inherit capabilities`):** Keep `programs.gamescope.capSysNice = false` in `modules/gaming.nix`; the capability wrapper can't run inside their bubblewrap sandbox.
 - **First build compiles the kernel:** The binary cache isn't trusted until the config is applied. Use the `--option` flags from Step 7.
 
 ## Rules for changing this config
