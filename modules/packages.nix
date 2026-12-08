@@ -21,6 +21,7 @@
 
     # CLI tools
     wl-clipboard      # wl-copy/wl-paste (Claude Code reads pasted images with these)
+    jq                # JSON tool; the Claude Code hooks in .claude/hooks need it
 
     # Development
     gh                # GitHub CLI

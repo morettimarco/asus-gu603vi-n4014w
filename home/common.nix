@@ -7,6 +7,8 @@
     stateVersion = "25.11";
     packages = with pkgs; [
       obsidian
+      nixd        # Nix language server for the Claude Code plugin in claude-plugins/nixd-lsp
+      mcp-nixos   # MCP server for nixpkgs/option lookups (.mcp.json)
     ];
   };
 

@@ -1,0 +1,8 @@
+{
+  "name": "nixd-lsp",
+  "version": "1.0.0",
+  "description": "Nix language server (nixd): diagnostics after each edit, option/package lookups from this flake's pins",
+  "author": {
+    "name": "asus-gu603vi-n4014w"
+  }
+}

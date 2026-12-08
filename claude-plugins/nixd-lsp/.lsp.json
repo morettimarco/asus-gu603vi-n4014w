@@ -1,0 +1,14 @@
+{
+  "nixd": {
+    "command": "nixd",
+    "args": [
+      "--config={\"nixpkgs\":{\"expr\":\"import (builtins.getFlake \\\"${CLAUDE_PROJECT_DIR}\\\").inputs.nixpkgs { }\"},\"options\":{\"nixos\":{\"expr\":\"(builtins.getFlake \\\"${CLAUDE_PROJECT_DIR}\\\").nixosConfigurations.zephyrus.options\"},\"home-manager\":{\"expr\":\"(builtins.getFlake \\\"${CLAUDE_PROJECT_DIR}\\\").nixosConfigurations.zephyrus.options.home-manager.users.type.getSubOptions [ ]\"}}}",
+      "--semantic-tokens=false",
+      "--inlay-hints=false"
+    ],
+    "extensionToLanguage": {
+      ".nix": "nix"
+    },
+    "startupTimeout": 30000
+  }
+}

@@ -181,8 +181,26 @@ Migrating to a new drive:
 | `modules/audio.nix` | PipeWire + ALSA 32-bit |
 | `modules/locale.nix` | Europe/Rome, en_US.UTF-8, Italian keyboard |
 | `modules/networking.nix` | NetworkManager |
-| `modules/packages.nix` | vim, wget, git, claude-code, wl-clipboard, firefox, pciutils, sensors, nvtop, htop |
+| `modules/packages.nix` | vim, wget, git, claude-code, wl-clipboard, jq (needed by the Claude Code hooks), firefox, pciutils, sensors, nvtop, htop |
 | `modules/users.nix` | User account (wheel, networkmanager, gamemode, uinput, input groups) |
-| `home/common.nix` | Home Manager: git, starship prompt, btop |
+| `home/common.nix` | Home Manager: git, starship prompt, btop, nixd (Nix language server), mcp-nixos (MCP server) |
 | `scripts/thermal-test.sh` | 28-minute CPU/GPU stress test (stress-ng + FurMark, fetched with `nix build`); compare its summary with `scripts/thermal-baseline.txt` |
 | `workarounds.json` | Registry of temporary fixes, each with a `# WORKAROUND(<id>)` tag and a check for "fixed upstream" |
+
+## Claude Code integration
+
+Tooling for maintaining the system after setup. All of it is checked in.
+
+| File | Purpose |
+|------|---------|
+| `.mcp.json` | `nixos` MCP server (`mcp-nixos`, installed by `home/common.nix`): look up real package and option names (`mcp__nixos__nix`, `mcp__nixos__nix_versions`) before editing `.nix` files |
+| `.claude/settings.json` | Permissions: read-only commands allowed; `git push`, GitHub writes, garbage collection, firmware updates and any `sudo` ask first; `sudo nh` denied. Registers the hooks. Enables the `nixd-lsp` plugin |
+| `.claude/hooks/guard-bash.sh` | Before Bash: denies `sudo nh`; asks before flake-input bumps (`nix flake update`, `--update-input`, `nh … -u`) unless written to `--output-lock-file`; on `git commit`, denies if `# WORKAROUND(<id>)` tags and `workarounds.json` ids differ, asks if code changed without `CLAUDE.md`/`README.md` |
+| `.claude/hooks/post-edit.sh` | After Edit/Write: `nix-instantiate --parse` on `.nix` files, `jq` on `workarounds.json` |
+| `.claude/hooks/stop-untracked.sh` | At the end of a turn: flags files written this session that git doesn't track (flakes ignore them) |
+| `.claude/skills/status/` | `/status`: previews a flake update in a temporary lock (upgrades, kernel cached?, Flatpak, firmware) and checks health (failed units, kernel/hardware errors, coredumps, NVMe SMART via udisks2, disk, temps, battery, pending reboot). `SKILL.md` lists this laptop's known harmless log noise |
+| `.claude/skills/rebuild/` | `/rebuild`: untracked check, eval, kernel-cache check, build, package diff, boot vs switch, steps after applying |
+| `.claude/skills/update/` | `/update [pkg\|all]`: check the current lock first, preview the minimal input bump, kernel-cache check, then `/rebuild` |
+| `claude-plugins/` | Local plugin marketplace `gu603vi-template` with `nixd-lsp`: nixd configured with this flake's nixpkgs, NixOS options and Home Manager options. One-time setup from the repo directory: `claude plugin marketplace add ./claude-plugins`, then `claude plugin install nixd-lsp@gu603vi-template --scope project` |
+
+The scripts assume the configuration is called `zephyrus` (`.#nixosConfigurations.zephyrus`), as in `flake.nix`. Claude's shell has no terminal, so `sudo nixos-rebuild` usually can't ask for a password there: the user runs it with the `!` prefix.

@@ -219,12 +219,32 @@ Claude Code will read the `CLAUDE.md` file in this repo, which contains detailed
 5. Build and apply the configuration
 6. Guide you through a reboot and verification
 
+#### Claude Code after setup
+
+The repo also sets Claude Code up for maintaining the system (details in `CLAUDE.md`, "Claude Code integration"):
+
+- **`/status`**: what a flake update would bring, without changing `flake.lock`, plus a health check: NVMe SMART, kernel and hardware errors, failed services, crashes, disk space, temperatures, battery.
+- **`/update <package>`** and **`/rebuild`**: bump only what's needed, make sure the CachyOS kernel comes from the binary cache, show the diff, and pick `boot` or `switch`.
+- **Hooks** that block `sudo nh`, ask before flake bumps, and check commits against `workarounds.json`.
+- **nixd**, the Nix language server, so Claude sees Nix errors right after each edit. Enable it once from the repo directory:
+
+  ```bash
+  claude plugin marketplace add ./claude-plugins
+  claude plugin install nixd-lsp@gu603vi-template --scope project
+  ```
+
 ## Repository Structure
 
 ```
 flake.nix                              # Entry point: inputs, host definitions
 flake.lock                             # Pinned dependency versions
 CLAUDE.md                              # Autonomous setup instructions for Claude Code
+.mcp.json                              # mcp-nixos MCP server for Claude Code (package/option lookups)
+.claude/
+  settings.json                        # Claude Code permissions, hooks, enabled plugin
+  hooks/                               # Guard rails: no `sudo nh`, confirm flake bumps, commit checks
+  skills/                              # /status, /rebuild, /update
+claude-plugins/                        # Local plugin marketplace: nixd language server
 workarounds.json                       # Temporary fixes, with checks for when they can go
 hosts/
   laptop/
@@ -247,7 +267,7 @@ modules/
     howdy.nix                          # Optional face login (not imported by default)
     kernel-tweaks.nix                  # Gaming sysctls, writeback limits, backlight, silent boot
 home/
-  common.nix                           # Home Manager: git, starship prompt, btop
+  common.nix                           # Home Manager: git, starship prompt, btop, nixd, mcp-nixos
 scripts/
   thermal-test.sh                      # 28-minute CPU/GPU stress test with summary
   thermal-baseline.txt                 # Results from the first run, to compare against

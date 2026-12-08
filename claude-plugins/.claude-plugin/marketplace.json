@@ -1,0 +1,14 @@
+{
+  "name": "gu603vi-template",
+  "description": "Repo-local Claude Code plugins for this NixOS flake",
+  "owner": {
+    "name": "asus-gu603vi-n4014w"
+  },
+  "plugins": [
+    {
+      "name": "nixd-lsp",
+      "source": "./nixd-lsp",
+      "description": "Nix language server (nixd) wired to this flake's nixpkgs, NixOS and home-manager options"
+    }
+  ]
+}
